@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Bridgeopleiding</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="platform/platform.css">
+  <link rel="stylesheet" href="platform/voorbeeldbord.css">
+  <link rel="stylesheet" href="css/navigatie.css">
+  <script src="js/instellingen.js" defer></script>
+  <script src="js/platform-opslag.js" defer></script>
+  <script src="js/engine.js" defer></script>
+  <script src="platform/voorbeeldbord.js" defer></script>
+</head>
+<body>
+  <header>
+    <strong>♠ Bridgeopleiding</strong>
+    <nav aria-label="Hoofdmenu">
+      <a href="platform.html">Dashboard</a>
+      <button type="button" data-platform-logout>Uitloggen</button>
+    </nav>
+  </header>
+  <main>
+    <div class="board-page-top">
+      <h1 id="board-title"></h1>
+      <article class="board-control-card" aria-label="Bordbediening">
+        <p id="mode-prompt">Wil je direct spelen of eerst bieden?</p>
+        <div class="board-actions board-modes">
+          <button type="button" class="primary" id="play-open" aria-controls="play-setup" aria-expanded="false">Spelen</button>
+          <button type="button" class="primary" id="auction-open" aria-controls="auction-panel" aria-expanded="false">Bieden</button>
+        </div>
+        <div class="board-actions">
+          <button type="button" id="undo-card" hidden disabled>Laatste kaart terug</button>
+          <button type="button" id="restart" hidden>Speel opnieuw</button>
+          <button type="button" id="new-deal">Deel nieuwe kaarten</button>
+          <button type="button" id="deal-edit" aria-controls="deal-editor" aria-expanded="false">Spelverdeling maken</button>
+          <label class="inline">
+            Kaartweergave
+            <select id="card-view">
+              <option value="suits">Per kleur</option>
+              <option value="fan">Overlappende kaarten</option>
+            </select>
+          </label>
+          <label id="fan-size-field" class="inline" hidden>
+            Kaartgrootte
+            <select id="fan-size">
+              <option value="1.5" selected>1,5×</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+        </div>
+      </article>
+
+      <form id="play-setup" class="board-actions" hidden>
+        <div id="board-leaders" class="board-dealers" role="group" aria-label="Leider bij direct spelen">
+          <span>Leider</span>
+          <button type="button" aria-pressed="false" data-seat-name="north">Noord</button>
+          <button type="button" aria-pressed="false" data-seat-name="east">Oost</button>
+          <button type="button" aria-pressed="false" data-seat-name="south">Zuid</button>
+          <button type="button" aria-pressed="false" data-seat-name="west">West</button>
+        </div>
+        <label>
+          Niveau
+          <select id="play-level" required>
+            <option value="">Kies niveau</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+            <option>5</option><option>6</option><option>7</option>
+          </select>
+        </label>
+        <label>
+          Speelsoort
+          <select id="play-strain" required>
+            <option value="">Kies speelsoort</option>
+            <option value="C">Klaveren</option>
+            <option value="D">Ruiten</option>
+            <option value="H">Harten</option>
+            <option value="S">Schoppen</option>
+            <option value="N">Sans-atout</option>
+          </select>
+        </label>
+        <label>
+          Doublet
+          <select id="play-double">
+            <option value="">Geen</option>
+            <option value=" X">Doublet</option>
+            <option value=" XX">Redoublet</option>
+          </select>
+        </label>
+        <button type="submit" id="play-start" class="primary" disabled>Start spelen</button>
+        <button type="button" id="play-cancel">Annuleren</button>
+      </form>
+
+      <div id="auction-panel" hidden>
+        <div id="auction-restart-prompt" hidden>
+          <p role="status">Er zijn al kaarten gespeeld. Begin dit bord opnieuw om te bieden.</p>
+          <div class="board-actions">
+            <button type="button" class="primary" id="auction-restart">Opnieuw beginnen met bieden</button>
+            <button type="button" id="auction-keep-playing">Verder spelen</button>
+          </div>
+        </div>
+        <div id="auction-dealer-prompt" hidden>
+          <p role="status">Wie deelt?</p>
+          <button type="button" id="auction-cancel">Annuleren</button>
+        </div>
+        <div id="board-dealers" class="board-dealers" role="group" aria-label="Deler">
+          <span>Deler</span>
+          <button type="button" value="0" aria-pressed="false" data-seat-name="north">Noord</button>
+          <button type="button" value="1" aria-pressed="false" data-seat-name="east">Oost</button>
+          <button type="button" value="2" aria-pressed="false" data-seat-name="south">Zuid</button>
+          <button type="button" value="3" aria-pressed="false" data-seat-name="west">West</button>
+        </div>
+        <div id="auction-box" hidden>
+          <p id="auction-dealer-summary"></p>
+          <div class="board-actions">
+            <button type="button" id="auction-reset">Bieding opnieuw</button>
+            <button type="button" id="auction-close">Terug naar speelbord</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="board-workspace" class="board-workspace">
+      <div id="play-board">
+        <label id="fragment-strain-field" class="inline" hidden>
+          Speelsoort
+          <select id="fragment-strain">
+            <option value="C">Klaveren</option>
+            <option value="D">Ruiten</option>
+            <option value="H">Harten</option>
+            <option value="S">Schoppen</option>
+            <option value="N">Sans-atout</option>
+          </select>
+        </label>
+        <p id="contract-summary"></p>
+        <p id="opening-lead"></p>
+        <p id="turn" role="status" tabindex="-1"></p>
+        <div id="bridge-board" class="bridge-board">
+          <section id="north" class="board-hand" aria-labelledby="north-title">
+            <div class="hand-heading">
+              <h2 id="north-title" data-seat-name="north">Noord</h2>
+              <button type="button" class="hand-toggle" aria-controls="north-cards" aria-expanded="true" aria-label="Verberg hand van Noord">Verberg</button>
+            </div>
+            <div id="north-cards" class="hand-cards"></div>
+          </section>
+          <section id="west" class="board-hand" aria-labelledby="west-title">
+            <div class="hand-heading">
+              <h2 id="west-title" data-seat-name="west">West</h2>
+              <button type="button" class="hand-toggle" aria-controls="west-cards" aria-expanded="true" aria-label="Verberg hand van West">Verberg</button>
+            </div>
+            <div id="west-cards" class="hand-cards"></div>
+          </section>
+          <div class="board-table">
+            <section id="play-table" aria-labelledby="trick-title">
+              <h2 id="trick-title">Tafel</h2>
+              <ol id="trick-cards"></ol>
+              <ol id="trick-order" aria-label="Gespeelde kaarten in volgorde" hidden></ol>
+              <p id="score"></p>
+            </section>
+            <section id="auction-center" class="auction-center" hidden aria-labelledby="auction-history-title">
+              <h3 id="auction-history-title">Biedverloop</h3>
+              <p id="auction-status" role="status" tabindex="-1"></p>
+              <button type="button" id="auction-apply" class="primary" hidden>Speel dit contract</button>
+              <div class="auction-history-scroll" tabindex="0" aria-label="Biedverloop">
+                <table class="auction-history">
+                  <thead><tr>
+                    <th scope="col" abbr="West" data-seat-abbr="west">W</th>
+                    <th scope="col" abbr="Noord" data-seat-abbr="north">N</th>
+                    <th scope="col" abbr="Oost" data-seat-abbr="east">O</th>
+                    <th scope="col" abbr="Zuid" data-seat-abbr="south">Z</th>
+                  </tr></thead>
+                  <tbody id="auction-history"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+          <section id="east" class="board-hand" aria-labelledby="east-title">
+            <div class="hand-heading">
+              <h2 id="east-title" data-seat-name="east">Oost</h2>
+              <button type="button" class="hand-toggle" aria-controls="east-cards" aria-expanded="true" aria-label="Verberg hand van Oost">Verberg</button>
+            </div>
+            <div id="east-cards" class="hand-cards"></div>
+          </section>
+          <section id="south" class="board-hand" aria-labelledby="south-title">
+            <div class="hand-heading">
+              <h2 id="south-title" data-seat-name="south">Zuid</h2>
+              <button type="button" class="hand-toggle" aria-controls="south-cards" aria-expanded="true" aria-label="Verberg hand van Zuid">Verberg</button>
+            </div>
+            <div id="south-cards" class="hand-cards"></div>
+          </section>
+          <section id="auction-tray" class="auction-tray" hidden aria-labelledby="auction-tray-title">
+            <h3 id="auction-tray-title">Biedbak</h3>
+            <div id="auction-levels" class="auction-levels" role="group" aria-label="Niveau"></div>
+            <div id="auction-strains" class="auction-strains" role="group" aria-label="Speelsoort"></div>
+            <div id="auction-actions" class="auction-actions" role="group" aria-label="Pas, doublet en redoublet"></div>
+            <p>Dubbelklik op de speelsoort, Pas, X of XX om te bieden.</p>
+          </section>
+        </div>
+      </div>
+      <section id="deal-editor" class="deal-editor" aria-labelledby="deal-editor-title" hidden>
+        <h2 id="deal-editor-title">Spelverdeling maken</h2>
+        <p>Kies een speler en klik op de kaarten voor die hand. Klik nogmaals op een eigen kaart om die weg te halen.</p>
+        <label>
+          Kaarten per speler
+          <select id="deal-size">
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+            <option>4</option>
+            <option>5</option>
+            <option>6</option>
+            <option>7</option>
+            <option>8</option>
+            <option>9</option>
+            <option>10</option>
+            <option>11</option>
+            <option>12</option>
+            <option selected>13</option>
+          </select>
+        </label>
+        <div class="board-actions">
+          <label>
+            <span id="deal-position-label">Wie deelt?</span>
+            <select id="deal-dealer" required>
+              <option id="deal-position-placeholder" value="">Kies een deler</option>
+              <option value="0" data-seat-name="north">Noord</option>
+              <option value="1" data-seat-name="east">Oost</option>
+              <option value="2" data-seat-name="south">Zuid</option>
+              <option value="3" data-seat-name="west">West</option>
+            </select>
+          </label>
+          <label id="deal-strain-field" hidden>
+            Speelsoort
+            <select id="deal-strain">
+              <option value="">Kies speelsoort</option>
+              <option value="C">Klaveren</option>
+              <option value="D">Ruiten</option>
+              <option value="H">Harten</option>
+              <option value="S">Schoppen</option>
+              <option value="N">Sans-atout</option>
+            </select>
+          </label>
+          <label id="deal-lead-field" hidden>
+            Wie speelt voor?
+            <select id="deal-lead">
+              <option value="">De leider speelt voor</option>
+              <option value="0" data-seat-name="north">Noord</option>
+              <option value="1" data-seat-name="east">Oost</option>
+              <option value="2" data-seat-name="south">Zuid</option>
+              <option value="3" data-seat-name="west">West</option>
+            </select>
+          </label>
+        </div>
+        <div id="deal-seats" class="board-dealers" role="group" aria-label="Speler voor kaarttoewijzing"></div>
+        <p id="deal-status" role="status"></p>
+        <div id="deal-cards"></div>
+        <div class="board-actions">
+          <button type="button" id="deal-apply" class="primary" disabled>Gebruik verdeling</button>
+          <button type="button" id="deal-copy">Neem huidige verdeling over</button>
+          <button type="button" id="deal-clear">Maak leeg</button>
+          <button type="button" id="deal-cancel">Annuleren</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
